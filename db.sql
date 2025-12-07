@@ -14,7 +14,7 @@
     usu_activo TINYINT(1) DEFAULT 1
   );
 
-  -- TABLA: huella_carbono
+  -- TABLA: huella_carbonos
   CREATE TABLE huella_carbono (
     hue_id INT AUTO_INCREMENT PRIMARY KEY,
     hue_usuario_id INT NOT NULL,

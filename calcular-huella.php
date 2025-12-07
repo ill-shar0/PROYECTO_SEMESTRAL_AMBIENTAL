@@ -214,19 +214,110 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <style>
         .calc-container {
             width: 100%;
-            max-width: 900px;
+            max-width: 960px;
             margin: 24px auto;
             background: #ecf0f1;
+            padding: 32px;
+            border-radius: 14px;
+            box-shadow: 0 18px 45px rgba(0,0,0,0.25);
+            overflow: hidden;
+        }
+        .journey-hero {
+            background: linear-gradient(135deg, #22313f 0%, #2c3e50 100%);
+            color: #fff;
+            border-radius: 12px;
             padding: 28px;
-            border-radius: 10px;
-            box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .journey-hero h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        .journey-hero p {
+            color: rgba(255,255,255,0.85);
+            line-height: 1.5;
+            max-width: 540px;
+        }
+        .journey-hero-badge {
+            position: absolute;
+            right: 28px;
+            top: 28px;
+            background: rgba(255,255,255,0.12);
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+        .journey-progress {
+            background: white;
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .journey-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .journey-step {
+            font-size: 13px;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: #95a5a6;
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+        .journey-step::before {
+            content: attr(data-step-num);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #ecf0f1;
+            color: #7f8c8d;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .journey-step.active {
+            color: #2c3e50;
+        }
+        .journey-step.active::before {
+            background: #e67e22;
+            color: #fff;
+        }
+        .journey-step.completed::before {
+            background: #27ae60;
+            color: #fff;
+        }
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: #ecf0f1;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            border-radius: 999px;
+            transition: width 0.4s ease;
         }
         .section {
             background: white;
-            padding: 20px;
+            padding: 24px;
             margin-bottom: 20px;
-            border-radius: 8px;
-            border-left: 4px solid #e67e22;
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.04);
         }
         .section h3 {
             color: #2c3e50;
@@ -234,19 +325,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             display: flex;
             align-items: center;
             gap: 10px;
+            font-size: 20px;
         }
         .form-row {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
             gap: 16px;
             margin-bottom: 12px;
         }
-        select {
+        select, input {
             width: 100%;
-            padding: 10px;
+            padding: 12px;
             border: 2px solid #ddd;
-            border-radius: 5px;
-            font-size: 14px;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        select:focus, input:focus {
+            border-color: #e67e22;
+            box-shadow: 0 0 0 3px rgba(230,126,34,0.15);
+            outline: none;
         }
         .resultado {
             background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
@@ -266,16 +364,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             border-radius: 8px;
             margin-top: 20px;
         }
-        .btn-group {
+        .step-controls {
             display: flex;
+            justify-content: space-between;
             gap: 12px;
-            margin-top: 20px;
+            margin-top: 18px;
+        }
+        .step-controls .btn-login {
+            flex: 1;
+        }
+        .step-controls button {
+            min-height: 46px;
+        }
+        .form-step {
+            display: none;
+            animation: slideUp 0.4s ease;
+        }
+        .form-step.active {
+            display: block;
+        }
+        .journey-indicator {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+            text-align: right;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 640px) {
+            .calc-container { padding: 20px; }
+            .journey-hero { padding: 20px; }
+            .journey-hero h1 { font-size: 26px; }
+            .journey-hero-badge { position: static; margin-top: 14px; display: inline-block; }
+            .journey-steps { flex-direction: column; gap: 10px; }
         }
     </style>
 </head>
 <body>
     <div class="calc-container">
-        <h1 style="color: #2c3e50; text-align: center; margin-bottom: 20px;">🌍 Calculadora de Huella de Carbono</h1>
+        <div class="journey-hero">
+            <div class="journey-hero-badge">≈ 5 minutos</div>
+            <h1>Vamos a calcular tu huella de carbono</h1>
+            <p>Respira profundo y avanza paso a paso. Primero veremos tu estilo de transporte, luego el consumo del hogar, alimentación y hábitos de compra. Al final obtendrás tu huella estimada en kg CO₂e y recomendaciones personalizadas.</p>
+        </div>
+
+        <div class="journey-progress">
+            <div class="journey-steps">
+                <div class="journey-step active" data-step-num="1">Inicio</div>
+                <div class="journey-step" data-step-num="2">Transporte</div>
+                <div class="journey-step" data-step-num="3">Hogar</div>
+                <div class="journey-step" data-step-num="4">Alimentación</div>
+                <div class="journey-step" data-step-num="5">Consumo</div>
+            </div>
+            <div class="progress-track">
+                <div class="progress-bar" id="stepProgress"></div>
+            </div>
+            <div class="journey-indicator" id="journeyIndicator">Paso 1 de 5</div>
+        </div>
         
         <?php if ($success): ?>
             <div class="alert alert-success"><?php echo $success; ?></div>
@@ -285,10 +432,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="alert alert-danger"><?php echo $error; ?></div>
         <?php endif; ?>
 
-        <form method="POST" action="calcular-huella.php">
+        <form method="POST" action="calcular-huella.php" id="huellaForm">
             
             <!-- Selección de periodo -->
-            <div class="section">
+            <div class="section form-step active" data-step="1">
                 <h3>📅 Periodo de Cálculo</h3>
                 <div class="form-group">
                     <label>Calcular para:</label>
@@ -298,10 +445,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <option value="anual">Anual</option>
                     </select>
                 </div>
+                <div class="step-controls">
+                    <button type="button" class="btn-login" data-next>Empezar</button>
+                </div>
             </div>
 
             <!-- TRANSPORTE -->
-            <div class="section">
+            <div class="section form-step" data-step="2">
                 <h3>🚗 Transporte</h3>
                 <div class="form-group">
                     <label>Tipo de transporte principal:</label>
@@ -337,10 +487,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <input type="number" name="vuelos_internacionales" value="0" min="0">
                     </div>
                 </div>
+                <div class="step-controls">
+                    <button type="button" class="btn-secondary" data-prev>Regresar</button>
+                    <button type="button" class="btn-login" data-next>Siguiente</button>
+                </div>
             </div>
 
             <!-- HOGAR -->
-            <div class="section">
+            <div class="section form-step" data-step="3">
                 <h3>🏠 Hogar</h3>
                 <div class="form-row">
                     <div class="form-group">
@@ -356,10 +510,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <label>Consumo de agua mensual (m³):</label>
                     <input type="number" step="0.1" name="agua_m3_mes" placeholder="Ver factura IDAAN" value="0">
                 </div>
+                <div class="step-controls">
+                    <button type="button" class="btn-secondary" data-prev>Regresar</button>
+                    <button type="button" class="btn-login" data-next>Siguiente</button>
+                </div>
             </div>
 
             <!-- ALIMENTACIÓN -->
-            <div class="section">
+            <div class="section form-step" data-step="4">
                 <h3>🍽️ Alimentación</h3>
                 <p style="font-size: 13px; color: #666; margin-bottom: 12px;">Cantidad aproximada consumida por semana:</p>
                 <div class="form-row">
@@ -382,10 +540,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <input type="number" step="0.1" name="vegetales_kg_semana" placeholder="Ej: 5" value="0">
                     </div>
                 </div>
+                <div class="step-controls">
+                    <button type="button" class="btn-secondary" data-prev>Regresar</button>
+                    <button type="button" class="btn-login" data-next>Siguiente</button>
+                </div>
             </div>
 
             <!-- CONSUMO Y RESIDUOS -->
-            <div class="section">
+            <div class="section form-step" data-step="5">
                 <h3>🛍️ Consumo y Residuos</h3>
                 <div class="form-row">
                     <div class="form-group">
@@ -410,13 +572,64 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </select>
                     </div>
                 </div>
+                <div class="step-controls">
+                    <button type="button" class="btn-secondary" data-prev>Regresar</button>
+                    <button type="submit" class="btn-login">Calcular Huella de Carbono</button>
+                </div>
             </div>
 
-            <div class="btn-group">
-                <button type="button" onclick="window.location.href='dashboard.php'" class="btn-secondary" style="flex: 1;">Cancelar</button>
-                <button type="submit" class="btn-login" style="flex: 2;">Calcular Huella de Carbono</button>
+            <div class="btn-group" style="margin-top: 8px;">
+                <button type="button" onclick="window.location.href='dashboard.php'" class="btn-secondary" style="flex: 1;">Salir sin guardar</button>
             </div>
         </form>
+
+        <script>
+            (function(){
+                const steps = Array.from(document.querySelectorAll('.form-step'));
+                if (!steps.length) return;
+                const progressBar = document.getElementById('stepProgress');
+                const labels = Array.from(document.querySelectorAll('.journey-step'));
+                const indicator = document.getElementById('journeyIndicator');
+                let currentStep = 0;
+
+                function updateStepView() {
+                    steps.forEach((step, idx) => {
+                        const isActive = idx === currentStep;
+                        step.classList.toggle('active', isActive);
+                        step.style.display = isActive ? 'block' : 'none';
+                    });
+                    labels.forEach((label, idx) => {
+                        label.classList.toggle('active', idx === currentStep);
+                        label.classList.toggle('completed', idx < currentStep);
+                    });
+                    const percentage = steps.length > 1 ? (currentStep / (steps.length - 1)) * 100 : 100;
+                    if (progressBar) {
+                        progressBar.style.width = `${percentage}%`;
+                    }
+                    if (indicator) {
+                        indicator.textContent = `Paso ${currentStep + 1} de ${steps.length}`;
+                    }
+                    steps[currentStep].scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+
+                function changeStep(direction) {
+                    const nextStep = currentStep + direction;
+                    if (nextStep >= 0 && nextStep < steps.length) {
+                        currentStep = nextStep;
+                        updateStepView();
+                    }
+                }
+
+                document.querySelectorAll('[data-next]').forEach(btn => {
+                    btn.addEventListener('click', () => changeStep(1));
+                });
+                document.querySelectorAll('[data-prev]').forEach(btn => {
+                    btn.addEventListener('click', () => changeStep(-1));
+                });
+
+                updateStepView();
+            })();
+        </script>
 
         <!-- Mostrar resultados si existen -->
         <?php if (isset($_SESSION['ultimo_calculo'])): 
